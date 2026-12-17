@@ -1,0 +1,6 @@
+{
+  "name": "Undangan Pernikahan Adat Jawa — Raras & Bagas",
+  "description": "Undangan pernikahan digital bernuansa adat Jawa klasik dengan animasi gerbang gebyok, musik pengiring Jawa, hitung mundur, galeri foto, konfirmasi kehadiran, dan editor kustomisasi teks serta foto.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

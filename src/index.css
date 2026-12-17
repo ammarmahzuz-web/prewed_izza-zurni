@@ -1,0 +1,370 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #faf6ee;
+  --color-linen: #f4ede0;
+  --color-sand: #e8dec9;
+  --color-gold: #a6895b;
+  --color-gold-deep: #7f643a;
+  --color-sogan: #5c3d26;
+  --color-sogan-dark: #432b19;
+  --color-ink: #2b1f16;
+  --color-umber: #544132;
+  --color-muted: #6b5542;
+  --color-olive: #2f5d3a;
+  --color-maroon: #8b2e2e;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-sogan);
+  }
+}
+
+/* Whisper-soft geometric Kawung batik tile texture */
+.bg-kawung-subtle {
+  background-color: #faf6ee;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23a6895b' stroke-opacity='0.14' stroke-width='0.8'%3E%3Cellipse cx='32' cy='16' rx='7' ry='14'/%3E%3Cellipse cx='32' cy='48' rx='7' ry='14'/%3E%3Cellipse cx='16' cy='32' rx='14' ry='7'/%3E%3Cellipse cx='48' cy='32' rx='14' ry='7'/%3E%3Cellipse cx='0' cy='0' rx='7' ry='14'/%3E%3Cellipse cx='64' cy='0' rx='7' ry='14'/%3E%3Cellipse cx='0' cy='64' rx='7' ry='14'/%3E%3Cellipse cx='64' cy='64' rx='7' ry='14'/%3E%3Ccircle cx='32' cy='32' r='2.2' fill='%23a6895b' fill-opacity='0.16'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 64px 64px;
+}
+
+.bg-kawung-linen {
+  background-color: #f4ede0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%238c6e41' stroke-opacity='0.15' stroke-width='0.75'%3E%3Cellipse cx='32' cy='16' rx='7' ry='14'/%3E%3Cellipse cx='32' cy='48' rx='7' ry='14'/%3E%3Cellipse cx='16' cy='32' rx='14' ry='7'/%3E%3Cellipse cx='48' cy='32' rx='14' ry='7'/%3E%3Ccircle cx='32' cy='32' r='2'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+}
+
+/* 3D Javanese Gebyok Double-Door Entrance */
+.gebyok-perspective {
+  perspective: 1800px;
+  --gate-h: min(100dvh, 920px);
+  --gate-w: min(122vw, calc(var(--gate-h) * 0.76));
+}
+
+.gebyok-wing {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition:
+    transform 1.55s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1.15s ease 0.45s;
+}
+
+.gebyok-wing-left {
+  transform-origin: left center;
+}
+
+.gebyok-wing-right {
+  transform-origin: right center;
+}
+
+.gebyok-open .gebyok-wing-left {
+  transform: translateX(-18%) rotateY(-98deg);
+  opacity: 0;
+}
+
+.gebyok-open .gebyok-wing-right {
+  transform: translateX(18%) rotateY(98deg);
+  opacity: 0;
+}
+
+.gebyok-artwork-left {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: var(--gate-w);
+  height: var(--gate-h);
+  max-width: none;
+  object-fit: contain;
+  transform: translate(50%, -50%);
+  mix-blend-mode: multiply;
+  filter: brightness(1.045) contrast(1.05) saturate(0.96);
+  mask-image:
+    linear-gradient(to right, transparent 0%, black 18%, black 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, black 18%, black 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+  user-select: none;
+}
+
+.gebyok-artwork-right {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--gate-w);
+  height: var(--gate-h);
+  max-width: none;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  mix-blend-mode: multiply;
+  filter: brightness(1.045) contrast(1.05) saturate(0.96);
+  mask-image:
+    linear-gradient(to left, transparent 0%, black 18%, black 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  mask-composite: intersect;
+  -webkit-mask-image:
+    linear-gradient(to left, transparent 0%, black 18%, black 100%),
+    linear-gradient(to bottom, transparent 0%, black 12%, black 88%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (max-width: 639px) {
+  .gebyok-perspective {
+    --gate-h: 98dvh;
+    --gate-w: min(132vw, calc(var(--gate-h) * 0.78));
+  }
+}
+
+.gebyok-backdrop {
+  transform: scale(0.97);
+  transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.gebyok-open .gebyok-backdrop {
+  transform: scale(1.06);
+}
+
+.gebyok-plaque {
+  transition:
+    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+.gebyok-open .gebyok-plaque {
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  pointer-events: none;
+}
+
+/* Soft radial mask so watercolor edge blends into ivory */
+.mask-fade-vertical {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 88%, transparent 100%);
+}
+
+.mask-fade-top {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 100%);
+}
+
+/* Dissolves warm ivory watercolor paper seamlessly onto any ivory card surface */
+.floral-blend {
+  mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.07) saturate(1.04);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 18%, black 42%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.45) 18%, black 42%, black 100%);
+}
+
+.scrim-stage-bottom {
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 246, 238, 0.48) 0%,
+    rgba(250, 246, 238, 0) 36%,
+    rgba(27, 18, 11, 0.1) 56%,
+    rgba(27, 18, 11, 0.56) 76%,
+    rgba(24, 15, 9, 0.88) 100%
+  );
+}
+
+/* Ornate Javanese bracket portrait arch */
+.portrait-arch-clip {
+  border-radius: 9999px 9999px 28px 28px;
+}
+
+.card-arch-radius {
+  border-radius: 180px 180px 32px 32px;
+}
+
+/* Smooth ambient motion (compositor-only: transform & opacity) */
+@keyframes discSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-disc-spin {
+  animation: discSpin 9s linear infinite;
+}
+
+.animate-disc-paused {
+  animation: discSpin 9s linear infinite;
+  animation-play-state: paused;
+}
+
+@keyframes butterflyFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+    opacity: 0.78;
+  }
+  33% {
+    transform: translate3d(26px, -22px, 0) rotate(10deg);
+    opacity: 0.96;
+  }
+  66% {
+    transform: translate3d(-16px, -38px, 0) rotate(-12deg);
+    opacity: 0.85;
+  }
+}
+
+@keyframes butterflyFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(8deg);
+    opacity: 0.72;
+  }
+  40% {
+    transform: translate3d(-28px, -18px, 0) rotate(-10deg);
+    opacity: 0.92;
+  }
+  75% {
+    transform: translate3d(14px, -32px, 0) rotate(14deg);
+    opacity: 0.8;
+  }
+}
+
+@keyframes wingFlutter {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(0.36);
+  }
+}
+
+@keyframes doveGlideLeft {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-3deg);
+    opacity: 0.72;
+  }
+  50% {
+    transform: translate3d(34px, -14px, 0) rotate(4deg);
+    opacity: 0.9;
+  }
+}
+
+@keyframes doveGlideRight {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(3deg);
+    opacity: 0.68;
+  }
+  50% {
+    transform: translate3d(-30px, -16px, 0) rotate(-4deg);
+    opacity: 0.88;
+  }
+}
+
+@keyframes gentleFadeRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes gentleBob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+.animate-butterfly-a {
+  animation: butterflyFloatA 13s ease-in-out infinite;
+}
+
+.animate-butterfly-b {
+  animation: butterflyFloatB 16s ease-in-out infinite 2s;
+}
+
+.animate-wing {
+  transform-origin: center;
+  animation: wingFlutter 0.72s ease-in-out infinite;
+}
+
+.animate-dove-left {
+  animation: doveGlideLeft 11s ease-in-out infinite;
+}
+
+.animate-dove-right {
+  animation: doveGlideRight 13s ease-in-out infinite 1.5s;
+}
+
+.animate-fade-rise {
+  animation: gentleFadeRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-gentle-bob {
+  animation: gentleBob 2.6s ease-in-out infinite;
+}
+
+/* Native <dialog> backdrop styling */
+dialog::backdrop {
+  background: rgba(31, 21, 14, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .gebyok-wing,
+  .gebyok-backdrop,
+  .gebyok-plaque {
+    transition-duration: 0.15s;
+    transition-delay: 0s;
+  }
+  .animate-disc-spin,
+  .animate-butterfly-a,
+  .animate-butterfly-b,
+  .animate-wing,
+  .animate-dove-left,
+  .animate-dove-right,
+  .animate-fade-rise,
+  .animate-gentle-bob {
+    animation: none;
+  }
+}
