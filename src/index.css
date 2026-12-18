@@ -42,7 +42,18 @@
   select,
   textarea {
     outline-color: var(--color-sogan);
+    touch-action: manipulation;
   }
+
+  section[id],
+  footer[id] {
+    scroll-margin-top: 8px;
+  }
+}
+
+.section-lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
 }
 
 /* Whisper-soft geometric Kawung batik tile texture */
@@ -63,15 +74,20 @@
   perspective: 1800px;
   --gate-h: min(100dvh, 920px);
   --gate-w: min(122vw, calc(var(--gate-h) * 0.76));
+  transition: opacity 0.3s ease 1.2s;
+}
+
+.gebyok-perspective.gebyok-open {
+  opacity: 0;
 }
 
 .gebyok-wing {
   transform-style: preserve-3d;
   backface-visibility: hidden;
-  will-change: transform, opacity;
+  contain: layout paint;
   transition:
-    transform 1.55s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 1.15s ease 0.45s;
+    transform 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 1s ease 0.4s;
 }
 
 .gebyok-wing-left {
@@ -82,13 +98,17 @@
   transform-origin: right center;
 }
 
+.gebyok-open .gebyok-wing {
+  will-change: transform, opacity;
+}
+
 .gebyok-open .gebyok-wing-left {
-  transform: translateX(-18%) rotateY(-98deg);
+  transform: translate3d(-18%, 0, 0) rotateY(-96deg);
   opacity: 0;
 }
 
 .gebyok-open .gebyok-wing-right {
-  transform: translateX(18%) rotateY(98deg);
+  transform: translate3d(18%, 0, 0) rotateY(96deg);
   opacity: 0;
 }
 
@@ -100,7 +120,7 @@
   height: var(--gate-h);
   max-width: none;
   object-fit: contain;
-  transform: translate(50%, -50%);
+  transform: translate3d(50%, -50%, 0);
   mix-blend-mode: multiply;
   filter: brightness(1.045) contrast(1.05) saturate(0.96);
   mask-image:
@@ -123,7 +143,7 @@
   height: var(--gate-h);
   max-width: none;
   object-fit: contain;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   mix-blend-mode: multiply;
   filter: brightness(1.045) contrast(1.05) saturate(0.96);
   mask-image:
@@ -138,34 +158,76 @@
   user-select: none;
 }
 
-@media (max-width: 639px) {
-  .gebyok-perspective {
-    --gate-h: 98dvh;
-    --gate-w: min(132vw, calc(var(--gate-h) * 0.78));
-  }
-}
-
 .gebyok-backdrop {
-  transform: scale(0.97);
-  transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform;
+  transform: scale3d(0.98, 0.98, 1);
+  transition: transform 1.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .gebyok-open .gebyok-backdrop {
-  transform: scale(1.06);
+  will-change: transform;
+  transform: scale3d(1.05, 1.05, 1);
 }
 
 .gebyok-plaque {
   transition:
-    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
+    opacity 0.48s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.56s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .gebyok-open .gebyok-plaque {
+  will-change: transform, opacity;
   opacity: 0;
-  transform: translateY(-14px) scale(0.96);
+  transform: translate3d(0, -12px, 0) scale3d(0.97, 0.97, 1);
   pointer-events: none;
+}
+
+/* Mobile-optimized GPU-composited parting gate & lighter filters (60fps on phones) */
+@media (max-width: 767px) {
+  .gebyok-perspective {
+    perspective: none;
+    --gate-w: min(132vw, calc(96dvh * 0.75));
+    --gate-h: calc(var(--gate-w) * 1.3333);
+    transition: opacity 0.28s ease 0.84s;
+  }
+
+  .gebyok-wing {
+    transform-style: flat;
+    transition: transform 1.08s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .gebyok-open .gebyok-wing-left {
+    transform: translate3d(-104%, 0, 0);
+    opacity: 1;
+  }
+
+  .gebyok-open .gebyok-wing-right {
+    transform: translate3d(104%, 0, 0);
+    opacity: 1;
+  }
+
+  .gebyok-artwork-left,
+  .gebyok-artwork-right {
+    object-fit: cover;
+    filter: brightness(1.06) contrast(1.06) saturate(0.96);
+  }
+
+  .gebyok-backdrop {
+    transition-duration: 1.15s;
+  }
+
+  .gebyok-plaque {
+    transition-duration: 0.34s;
+  }
+}
+
+@media (max-width: 520px) {
+  .gebyok-artwork-left,
+  .gebyok-artwork-right {
+    mask-image: linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+    mask-composite: add;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 11%, black 89%, transparent 100%);
+    -webkit-mask-composite: source-over;
+  }
 }
 
 /* Soft radial mask so watercolor edge blends into ivory */
@@ -341,10 +403,32 @@
   animation: gentleBob 2.6s ease-in-out infinite;
 }
 
-/* Native <dialog> backdrop styling */
-dialog::backdrop {
-  background: rgba(31, 21, 14, 0.72);
-  backdrop-filter: blur(4px);
+/* Mobile ambient overrides placed after base .animate-* rules so they win the cascade */
+@media (max-width: 767px) {
+  .animate-wing,
+  .animate-butterfly-b,
+  .animate-dove-right,
+  .animate-gentle-bob {
+    animation: none;
+  }
+
+  .animate-butterfly-a {
+    animation-duration: 18s;
+  }
+
+  .animate-dove-left {
+    animation-duration: 16s;
+  }
+
+  .animate-disc-spin {
+    animation-duration: 14s;
+  }
+}
+
+/* Pause ambient animations while hidden behind the closed Gebyok gate */
+.paused-ambient,
+.paused-ambient * {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

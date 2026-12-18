@@ -1,63 +1,40 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CoverGate } from './components/CoverGate';
 import { DesktopStage } from './components/DesktopStage';
-import { EditorDrawer } from './components/EditorDrawer';
 import { EventAndStorySection } from './components/EventAndStorySection';
 import { FloatingControls } from './components/FloatingControls';
 import { GalleryAndGiftSection } from './components/GalleryAndGiftSection';
 import { HeroSection } from './components/HeroSection';
 import { RsvpSection } from './components/RsvpSection';
-import {
-  AUDIO_SOURCES,
-  CHAPTERS,
-  DEFAULT_WEDDING_CONFIG,
-  INITIAL_SEED_WISHES,
-} from './data/defaultWedding';
-import type { EditorTab, GateState, RsvpWish, WeddingConfig } from './types/wedding';
-import {
-  clearWeddingConfig,
-  loadWeddingConfig,
-  loadWishes,
-  saveWeddingConfig,
-  saveWishes,
-} from './utils/storage';
+import { AUDIO_SOURCES, CHAPTERS, WEDDING_CONFIG } from './data/defaultWedding';
+import type { GateState } from './types/wedding';
 import { parseGuestNameFromSearch } from './utils/weddingLogic';
-
-const GATE_ANIMATION_MS = 1650;
 
 export default function App() {
   const initialParams = useMemo(() => {
     const search = typeof window !== 'undefined' ? window.location.search : '';
     const params = new URLSearchParams(search);
-    const { guestName, isPersonalized } = parseGuestNameFromSearch(search);
+    const { guestName } = parseGuestNameFromSearch(search);
     return {
       guestName,
-      isPersonalized,
       autostart: params.get('autostart') === '1',
-      openEditorOnLoad: params.get('mode') === 'edit',
     };
   }, []);
 
-  const [config, setConfig] = useState<WeddingConfig>(() =>
-    loadWeddingConfig(DEFAULT_WEDDING_CONFIG),
-  );
-  const [wishes, setWishes] = useState<RsvpWish[]>(() => loadWishes(INITIAL_SEED_WISHES));
   const [gateState, setGateState] = useState<GateState>(() =>
-    initialParams.autostart || initialParams.openEditorOnLoad ? 'open' : 'closed',
+    initialParams.autostart ? 'open' : 'closed',
   );
   const [isPlaying, setIsPlaying] = useState(false);
   const [activeChapterId, setActiveChapterId] = useState<string>('pembuka');
-  const [editorOpen, setEditorOpen] = useState<boolean>(initialParams.openEditorOnLoad);
-  const [editorTab, setEditorTab] = useState<EditorTab>('mempelai');
-  const [storageWarning, setStorageWarning] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const fadeTimerRef = useRef<number | null>(null);
+  const gateTimerRef = useRef<number | null>(null);
 
   // Sync page title with couple names
   useEffect(() => {
-    document.title = `Undangan Pernikahan Adat Jawa — ${config.bride.shortName} & ${config.groom.shortName}`;
-  }, [config.bride.shortName, config.groom.shortName]);
+    document.title = `Undangan Pernikahan — ${WEDDING_CONFIG.bride.shortName} & ${WEDDING_CONFIG.groom.shortName}`;
+  }, []);
 
   // Lock body scroll while Gebyok gate covers the viewport
   useEffect(() => {
@@ -93,11 +70,14 @@ export default function App() {
     return () => observer.disconnect();
   }, [gateState]);
 
-  // Cleanup fade timer on unmount
+  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       if (fadeTimerRef.current !== null) {
         window.clearInterval(fadeTimerRef.current);
+      }
+      if (gateTimerRef.current !== null) {
+        window.clearTimeout(gateTimerRef.current);
       }
     };
   }, []);
@@ -156,47 +136,12 @@ export default function App() {
       return;
     }
     setGateState('opening');
-    window.setTimeout(() => {
+    const durationMs = window.innerWidth < 768 ? 1150 : 1550;
+    gateTimerRef.current = window.setTimeout(() => {
       setGateState('open');
-    }, GATE_ANIMATION_MS);
+      gateTimerRef.current = null;
+    }, durationMs);
   }, [gateState, startMusicWithFade]);
-
-  const handleUpdateConfig = useCallback((updater: (prev: WeddingConfig) => WeddingConfig) => {
-    setConfig((prev) => {
-      const next = updater(prev);
-      const saved = saveWeddingConfig(next);
-      setStorageWarning(
-        saved
-          ? null
-          : 'Ruang penyimpanan browser penuh. Gunakan foto dengan ukuran lebih kecil agar perubahan tersimpan.',
-      );
-      return next;
-    });
-  }, []);
-
-  const handleResetConfig = useCallback(() => {
-    clearWeddingConfig();
-    setConfig(DEFAULT_WEDDING_CONFIG);
-    setStorageWarning(null);
-  }, []);
-
-  const handleAddWish = useCallback((entry: Omit<RsvpWish, 'id' | 'createdAtIso'>) => {
-    const created: RsvpWish = {
-      ...entry,
-      id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      createdAtIso: new Date().toISOString(),
-    };
-    setWishes((prev) => {
-      const next = [created, ...prev];
-      saveWishes(next);
-      return next;
-    });
-  }, []);
-
-  const handleOpenEditor = useCallback((tab: EditorTab) => {
-    setEditorTab(tab);
-    setEditorOpen(true);
-  }, []);
 
   return (
     <div className="min-h-screen bg-[#FAF6EE] text-[#2B1F16]">
@@ -213,9 +158,9 @@ export default function App() {
         <source src={AUDIO_SOURCES.fallbackMp4} type="audio/mp4" />
       </audio>
 
-      {/* 3D Carved Javanese Gebyok Entrance Gate */}
+      {/* Carved Javanese Gebyok Entrance Gate */}
       <CoverGate
-        config={config}
+        config={WEDDING_CONFIG}
         guestName={initialParams.guestName}
         gateState={gateState}
         onOpen={handleOpenInvitation}
@@ -224,53 +169,26 @@ export default function App() {
       {/* Responsive Widescreen Split-Stage (Desktop) + Full-Bleed Folio (Mobile) */}
       <div
         aria-hidden={gateState !== 'open'}
-        className="flex min-h-screen w-full flex-col lg:flex-row"
+        className={`flex min-h-screen w-full flex-col lg:flex-row ${
+          gateState !== 'open' ? 'paused-ambient' : ''
+        }`}
       >
-        <DesktopStage config={config} activeChapterId={activeChapterId} />
+        <DesktopStage config={WEDDING_CONFIG} activeChapterId={activeChapterId} />
 
         <main className="w-full min-w-0 lg:w-[46%] xl:w-[42%]">
-          <HeroSection
-            config={config}
-            guestName={initialParams.guestName}
-            isPersonalized={initialParams.isPersonalized}
-          />
-          <EventAndStorySection config={config} />
-          <GalleryAndGiftSection
-            config={config}
-            isPersonalized={initialParams.isPersonalized}
-            onOpenEditor={handleOpenEditor}
-          />
-          <RsvpSection
-            config={config}
-            wishes={wishes}
-            defaultGuestName={initialParams.guestName}
-            isPersonalized={initialParams.isPersonalized}
-            onAddWish={handleAddWish}
-            onOpenEditor={handleOpenEditor}
-          />
+          <HeroSection config={WEDDING_CONFIG} guestName={initialParams.guestName} />
+          <EventAndStorySection config={WEDDING_CONFIG} />
+          <GalleryAndGiftSection config={WEDDING_CONFIG} />
+          <RsvpSection config={WEDDING_CONFIG} />
         </main>
       </div>
 
-      {/* Floating music disc toggle, discrete edit button, and slim mobile nav */}
+      {/* Floating music disc toggle and slim mobile nav */}
       <FloatingControls
         visible={gateState === 'open'}
         isPlaying={isPlaying}
-        isPersonalized={initialParams.isPersonalized}
         activeChapterId={activeChapterId}
         onToggleMusic={handleToggleMusic}
-        onOpenEditor={handleOpenEditor}
-      />
-
-      {/* Slide-over Customization & Guest Link Generator Drawer */}
-      <EditorDrawer
-        isOpen={editorOpen}
-        activeTab={editorTab}
-        config={config}
-        storageWarning={storageWarning}
-        onChangeTab={setEditorTab}
-        onUpdateConfig={handleUpdateConfig}
-        onResetConfig={handleResetConfig}
-        onClose={() => setEditorOpen(false)}
       />
     </div>
   );

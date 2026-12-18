@@ -200,7 +200,7 @@ export function ScallopedCard({
       <svg
         viewBox="0 0 360 540"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-0 h-full w-full drop-shadow-[0_18px_38px_rgba(58,39,24,0.14)]"
+        className="pointer-events-none absolute inset-0 h-full w-full sm:drop-shadow-[0_18px_38px_rgba(58,39,24,0.14)]"
         aria-hidden="true"
       >
         <path
@@ -253,6 +253,8 @@ export function ArchedCard({
             <img
               src={STATIC_ART.floralVignette}
               alt=""
+              loading="lazy"
+              decoding="async"
               referrerPolicy="no-referrer"
               className="floral-blend h-full w-full object-cover object-bottom"
             />
@@ -268,11 +270,13 @@ export function ResilientImage({
   alt,
   fallbackLabel,
   className = '',
+  loading = 'lazy',
 }: {
   src: string;
   alt: string;
   fallbackLabel?: string;
   className?: string;
+  loading?: 'eager' | 'lazy';
 }) {
   const [failed, setFailed] = useState(false);
 
@@ -293,6 +297,8 @@ export function ResilientImage({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
@@ -305,11 +311,13 @@ export function PortraitArchFrame({
   alt,
   fallbackLabel,
   className = 'h-72 w-56 sm:h-80 sm:w-64',
+  imageClassName = 'object-top',
 }: {
   src: string;
   alt: string;
   fallbackLabel: string;
   className?: string;
+  imageClassName?: string;
 }) {
   return (
     <div className={`portrait-arch-clip relative mx-auto border border-[#A6895B]/70 bg-[#F4EDE0] p-2 ${className}`}>
@@ -318,7 +326,7 @@ export function PortraitArchFrame({
           src={src}
           alt={alt}
           fallbackLabel={fallbackLabel}
-          className="h-full w-full object-cover object-top transition-transform duration-700 ease-out hover:scale-[1.03]"
+          className={`h-full w-full object-cover ${imageClassName}`}
         />
       </div>
       <span

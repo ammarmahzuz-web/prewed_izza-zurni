@@ -13,10 +13,9 @@ import {
 interface HeroSectionProps {
   config: WeddingConfig;
   guestName: string;
-  isPersonalized: boolean;
 }
 
-export function HeroSection({ config, guestName, isPersonalized }: HeroSectionProps) {
+export function HeroSection({ config, guestName }: HeroSectionProps) {
   const dateLabel = formatDateIndo(config.weddingDateIso);
 
   return (
@@ -30,6 +29,7 @@ export function HeroSection({ config, guestName, isPersonalized }: HeroSectionPr
         <img
           src={STATIC_ART.jogloWide}
           alt=""
+          decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-bottom opacity-80"
         />
@@ -40,13 +40,13 @@ export function HeroSection({ config, guestName, isPersonalized }: HeroSectionPr
       <div className="animate-dove-left pointer-events-none absolute left-6 top-16 z-10 sm:left-10">
         <WhiteDove className="h-7 w-11" />
       </div>
-      <div className="animate-dove-right pointer-events-none absolute right-6 top-20 z-10 sm:right-10">
+      <div className="animate-dove-right pointer-events-none absolute right-6 top-20 z-10 hidden sm:right-10 sm:block">
         <WhiteDove className="h-6 w-10" flipped />
       </div>
       <div className="animate-butterfly-a pointer-events-none absolute left-10 top-40 z-20">
         <GoldenButterfly className="h-6 w-7" />
       </div>
-      <div className="animate-butterfly-b pointer-events-none absolute right-10 bottom-44 z-20">
+      <div className="animate-butterfly-b pointer-events-none absolute right-10 bottom-44 z-20 hidden sm:block">
         <GoldenButterfly className="h-5 w-6" />
       </div>
 
@@ -74,11 +74,11 @@ export function HeroSection({ config, guestName, isPersonalized }: HeroSectionPr
         {/* Symmetrical flanking solid Wayang Gunungan at the base corners of the card */}
         <WayangGunungan
           solid
-          className="pointer-events-none absolute -bottom-4 -left-4 z-20 h-28 w-20 -rotate-12 text-[#7F643A] drop-shadow-[0_6px_14px_rgba(43,31,22,0.14)] sm:-left-7 sm:h-32 sm:w-24"
+          className="pointer-events-none absolute -bottom-4 -left-4 z-20 h-28 w-20 -rotate-12 text-[#7F643A] sm:-left-7 sm:h-32 sm:w-24 sm:drop-shadow-[0_6px_14px_rgba(43,31,22,0.14)]"
         />
         <WayangGunungan
           solid
-          className="pointer-events-none absolute -bottom-4 -right-4 z-20 h-28 w-20 rotate-12 text-[#7F643A] drop-shadow-[0_6px_14px_rgba(43,31,22,0.14)] sm:-right-7 sm:h-32 sm:w-24"
+          className="pointer-events-none absolute -bottom-4 -right-4 z-20 h-28 w-20 rotate-12 text-[#7F643A] sm:-right-7 sm:h-32 sm:w-24 sm:drop-shadow-[0_6px_14px_rgba(43,31,22,0.14)]"
         />
       </div>
 
@@ -90,12 +90,13 @@ export function HeroSection({ config, guestName, isPersonalized }: HeroSectionPr
         <img
           src={STATIC_ART.floralVignette}
           alt=""
+          decoding="async"
           referrerPolicy="no-referrer"
           className="floral-blend h-full w-full object-cover object-bottom"
         />
       </div>
 
-      {/* Scroll cue & subtle sample-preview notice positioned in calm space above the florals */}
+      {/* Scroll cue positioned in calm space above the florals */}
       <div className="relative z-20 mt-7 flex flex-col items-center text-center">
         <a
           href="#mempelai"
@@ -104,11 +105,6 @@ export function HeroSection({ config, guestName, isPersonalized }: HeroSectionPr
           <span>Gulir ke Bawah</span>
           <ChevronDown className="animate-gentle-bob h-4 w-4" aria-hidden="true" />
         </a>
-        {!isPersonalized && config.isSampleNoticeVisible && (
-          <p className="mt-1 text-xs text-[#6B5542]">
-            Tampilan contoh · Foto &amp; kata dapat diubah kapan saja
-          </p>
-        )}
       </div>
     </section>
   );

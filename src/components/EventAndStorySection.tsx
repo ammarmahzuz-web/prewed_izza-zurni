@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarPlus, Check, Copy, MapPin } from 'lucide-react';
+import { CalendarPlus, Check, Copy, Instagram, MapPin } from 'lucide-react';
 import type { EventDetail, WeddingConfig } from '../types/wedding';
 import {
   calculateCountdown,
@@ -147,7 +147,7 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
       <section
         id="mempelai"
         aria-labelledby="heading-mempelai"
-        className="border-t border-[#A6895B]/25 bg-[#F4EDE0] px-6 py-16 text-center sm:px-10 sm:py-20"
+        className="section-lazy border-t border-[#A6895B]/25 bg-[#F4EDE0] px-6 py-16 text-center sm:px-10 sm:py-20"
       >
         <div className="mx-auto max-w-md">
           <WayangGunungan className="mx-auto mb-3 h-12 w-9 text-[#8F6F3D]" />
@@ -166,8 +166,9 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
           <div className="mt-12">
             <PortraitArchFrame
               src={config.bride.photoUrl}
-              alt={`Potret contoh ${config.bride.fullName}`}
+              alt={`Ilustrasi kartun ${config.bride.fullName}`}
               fallbackLabel={config.bride.fullName}
+              imageClassName="object-top origin-[39%_22%] scale-[1.44] translate-x-[11%] translate-y-[1%]"
             />
             <h3 className="mt-6 font-serif text-3xl font-semibold italic text-[#2B1F16]">
               {config.bride.fullName}
@@ -175,15 +176,20 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
             <p className="mx-auto mt-2 max-w-xs text-balance text-sm leading-relaxed text-[#544132]">
               {config.bride.parents}
             </p>
-            <p className="mt-1.5 text-xs text-[#6B5542]">
-              {config.bride.origin}
-              {config.bride.instagram && (
-                <>
-                  {' '}
-                  <span aria-hidden="true">·</span> {config.bride.instagram}
-                </>
-              )}
-            </p>
+            {config.bride.origin && (
+              <p className="mt-1 text-xs text-[#6B5542]">{config.bride.origin}</p>
+            )}
+            {config.bride.instagram && isSafeHttpUrl(config.bride.instagramUrl) && (
+              <a
+                href={config.bride.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#5C3D26] underline decoration-[#A6895B]/70 underline-offset-4 transition-colors hover:text-[#2B1F16]"
+              >
+                <Instagram className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{config.bride.instagram}</span>
+              </a>
+            )}
           </div>
 
           {/* Ampersand separator */}
@@ -197,8 +203,9 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
           <div>
             <PortraitArchFrame
               src={config.groom.photoUrl}
-              alt={`Potret contoh ${config.groom.fullName}`}
+              alt={`Ilustrasi kartun ${config.groom.fullName}`}
               fallbackLabel={config.groom.fullName}
+              imageClassName="object-[50%_12%] scale-[1.04]"
             />
             <h3 className="mt-6 font-serif text-3xl font-semibold italic text-[#2B1F16]">
               {config.groom.fullName}
@@ -206,32 +213,37 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
             <p className="mx-auto mt-2 max-w-xs text-balance text-sm leading-relaxed text-[#544132]">
               {config.groom.parents}
             </p>
-            <p className="mt-1.5 text-xs text-[#6B5542]">
-              {config.groom.origin}
-              {config.groom.instagram && (
-                <>
-                  {' '}
-                  <span aria-hidden="true">·</span> {config.groom.instagram}
-                </>
-              )}
-            </p>
+            {config.groom.origin && (
+              <p className="mt-1 text-xs text-[#6B5542]">{config.groom.origin}</p>
+            )}
+            {config.groom.instagram && isSafeHttpUrl(config.groom.instagramUrl) && (
+              <a
+                href={config.groom.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-1.5 inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[#5C3D26] underline decoration-[#A6895B]/70 underline-offset-4 transition-colors hover:text-[#2B1F16]"
+              >
+                <Instagram className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{config.groom.instagram}</span>
+              </a>
+            )}
           </div>
         </div>
       </section>
 
-      {/* 3. Save The Date Countdown & Event Cards */}
+      {/* 3. Save The Date Countdown & Akad Nikah Card */}
       <section
         id="acara"
         aria-labelledby="heading-acara"
-        className="bg-kawung-subtle border-t border-[#A6895B]/25 px-5 py-16 sm:px-10 sm:py-20"
+        className="bg-kawung-subtle section-lazy border-t border-[#A6895B]/25 px-5 py-16 sm:px-10 sm:py-20"
       >
         <div className="mx-auto max-w-md text-center">
-          {/* Featured courtyard photograph */}
+          {/* Featured cartoon couple illustration */}
           <div className="mb-10 overflow-hidden rounded-t-[140px] rounded-b-[20px] border border-[#A6895B]/55 bg-[#EFE7D8] p-2">
             <div className="aspect-[4/3] overflow-hidden rounded-t-[132px] rounded-b-[14px]">
               <ResilientImage
                 src={config.coupleHeroPhotoUrl}
-                alt={`Foto contoh ${config.bride.shortName} dan ${config.groom.shortName} di pendopo Joglo`}
+                alt={`Ilustrasi kartun ${config.bride.shortName} dan ${config.groom.shortName}`}
                 fallbackLabel={`${config.bride.shortName} & ${config.groom.shortName}`}
                 className="h-full w-full object-cover object-center"
               />
@@ -291,9 +303,8 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
             )}
           </button>
 
-          <div className="mt-14 space-y-10">
+          <div className="mt-14">
             <EventCard event={config.akad} />
-            <EventCard event={config.resepsi} />
           </div>
         </div>
       </section>
@@ -302,7 +313,7 @@ export function EventAndStorySection({ config }: EventAndStorySectionProps) {
       <section
         id="kisah"
         aria-labelledby="heading-kisah"
-        className="border-t border-[#A6895B]/25 bg-[#F4EDE0] px-6 py-16 text-center sm:px-10 sm:py-20"
+        className="section-lazy border-t border-[#A6895B]/25 bg-[#F4EDE0] px-6 py-16 text-center sm:px-10 sm:py-20"
       >
         <div className="mx-auto max-w-md">
           <MelatiSprig className="mx-auto mb-3 h-5 w-14 text-[#8F6F3D]" />

@@ -2,31 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_GUEST_LABEL,
-  buildGuestInviteUrl,
-  buildWhatsAppMessage,
   calculateCountdown,
-  filterWishes,
   formatDateIndo,
-  formatRelativeTimeId,
   generateIcsContent,
   isSafeHttpUrl,
-  parseGuestListText,
+  padTwo,
   parseGuestNameFromSearch,
-  summarizeWishes,
-  validateWishInput,
 } from './weddingLogic';
-import type { RsvpWish, WeddingConfig } from '../types/wedding';
+import type { WeddingConfig } from '../types/wedding';
 
-test('calculateCountdown returns exact days, hours, minutes, seconds for future timestamp', () => {
-  const now = Date.parse('2027-04-20T06:00:00Z');
-  const target = Date.parse('2027-04-22T09:15:30Z');
-  const result = calculateCountdown(new Date(target).toISOString(), now);
-  assert.deepEqual(result, { days: 2, hours: 3, minutes: 15, seconds: 30, isPast: false });
+test('formatDateIndo formats 2026-12-27T08:00:00+07:00 as Minggu, 27 Desember 2026 regardless of host TZ', () => {
+  assert.equal(formatDateIndo('2026-12-27T08:00:00+07:00'), 'Minggu, 27 Desember 2026');
+  assert.equal(formatDateIndo('invalid-date'), 'Tanggal menyusul');
 });
 
-test('calculateCountdown clamps cleanly to zeros when target date has passed', () => {
-  const now = Date.parse('2027-05-01T00:00:00Z');
-  const result = calculateCountdown('2027-04-24T08:00:00+07:00', now);
+test('calculateCountdown returns exact remaining time for Izza & Zurni date', () => {
+  const now = Date.parse('2026-12-25T01:00:00Z'); // 08:00 WIB on 25 Dec
+  const result = calculateCountdown('2026-12-27T08:00:00+07:00', now);
+  assert.deepEqual(result, { days: 2, hours: 0, minutes: 0, seconds: 0, isPast: false });
+});
+
+test('calculateCountdown clamps to zeros once the date has passed', () => {
+  const now = Date.parse('2026-12-28T00:00:00Z');
+  const result = calculateCountdown('2026-12-27T08:00:00+07:00', now);
   assert.deepEqual(result, { days: 0, hours: 0, minutes: 0, seconds: 0, isPast: true });
 });
 
@@ -35,8 +33,8 @@ test('parseGuestNameFromSearch handles default, encoded names, and whitespace cl
     guestName: DEFAULT_GUEST_LABEL,
     isPersonalized: false,
   });
-  assert.deepEqual(parseGuestNameFromSearch('?to=Bapak+Budi+%20+Santoso'), {
-    guestName: 'Bapak Budi Santoso',
+  assert.deepEqual(parseGuestNameFromSearch('?to=Bapak+Ahmad+%20+Fauzi'), {
+    guestName: 'Bapak Ahmad Fauzi',
     isPersonalized: true,
   });
   assert.deepEqual(parseGuestNameFromSearch('?kepada=Ibu%20Sari'), {
@@ -45,112 +43,46 @@ test('parseGuestNameFromSearch handles default, encoded names, and whitespace cl
   });
 });
 
-test('buildGuestInviteUrl strips internal flags and encodes guest parameter', () => {
-  const url = buildGuestInviteUrl(
-    'https://example.com/invite?autostart=1&mode=edit&to=Lama',
-    'Dewi Lestari & Partner',
-  );
-  assert.equal(url, 'https://example.com/invite?to=Dewi+Lestari+%26+Partner');
-});
-
-test('parseGuestListText trims lines and removes case-insensitive duplicates', () => {
-  const list = parseGuestListText('  Budi Santoso \n\nDewi Lestari\nbudi   santoso\nHendra Wijaya');
-  assert.deepEqual(list, ['Budi Santoso', 'Dewi Lestari', 'Hendra Wijaya']);
-});
-
-test('validateWishInput rejects empty/short inputs and accepts valid submissions', () => {
-  const invalid = validateWishInput({
-    name: ' ',
-    attendance: 'hadir',
-    guestCount: 0,
-    message: 'Hi',
-  });
-  assert.equal(invalid.valid, false);
-  assert.ok(invalid.errors.name);
-  assert.ok(invalid.errors.message);
-  assert.ok(invalid.errors.guestCount);
-
-  const valid = validateWishInput({
-    name: 'Siti Aminah',
-    attendance: 'hadir',
-    guestCount: 2,
-    message: 'Selamat menempuh hidup baru, semoga berbahagia selalu.',
-  });
-  assert.equal(valid.valid, true);
-  assert.deepEqual(valid.errors, {});
-
-  const declined = validateWishInput({
-    name: 'Agus Salim',
-    attendance: 'tidak_hadir',
-    guestCount: 0,
-    message: 'Mohon maaf tidak dapat hadir, doa terbaik untuk kalian.',
-  });
-  assert.equal(declined.valid, true);
-});
-
-test('summarizeWishes and filterWishes tally attendance and filter accurately', () => {
-  const wishes: RsvpWish[] = [
-    { id: '1', name: 'A', attendance: 'hadir', guestCount: 2, message: 'Selamat!', createdAtIso: '' },
-    { id: '2', name: 'B', attendance: 'tidak_hadir', guestCount: 0, message: 'Maaf!', createdAtIso: '' },
-    { id: '3', name: 'C', attendance: 'hadir', guestCount: 3, message: 'Bahagia!', createdAtIso: '' },
-  ];
-  assert.deepEqual(summarizeWishes(wishes), {
-    total: 3,
-    attendingCount: 2,
-    totalGuests: 5,
-    declinedCount: 1,
-  });
-  assert.equal(filterWishes(wishes, 'semua').length, 3);
-  assert.equal(filterWishes(wishes, 'hadir').length, 2);
-  assert.equal(filterWishes(wishes, 'tidak_hadir').length, 1);
-});
-
-test('formatRelativeTimeId formats seconds, minutes, hours, days in Indonesian', () => {
-  const now = Date.parse('2027-01-10T12:00:00Z');
-  assert.equal(formatRelativeTimeId('2027-01-10T11:59:40Z', now), 'Baru saja');
-  assert.equal(formatRelativeTimeId('2027-01-10T11:45:00Z', now), '15 menit lalu');
-  assert.equal(formatRelativeTimeId('2027-01-10T09:00:00Z', now), '3 jam lalu');
-  assert.equal(formatRelativeTimeId('2027-01-08T12:00:00Z', now), '2 hari lalu');
-});
-
-test('formatDateIndo produces Indonesian date text', () => {
-  assert.equal(formatDateIndo('2027-04-24T08:00:00+07:00'), 'Sabtu, 24 April 2027');
-});
-
-test('generateIcsContent escapes commas and emits valid VCALENDAR lines', () => {
+test('generateIcsContent outputs Akad-only VCALENDAR for Izza & Zurni without Resepsi', () => {
   const sample = {
-    weddingDateIso: '2027-04-24T08:00:00+07:00',
-    bride: { shortName: 'Raras', fullName: 'Rarasati Putri' },
-    groom: { shortName: 'Bagas', fullName: 'Bagaskara Putra' },
+    weddingDateIso: '2026-12-27T08:00:00+07:00',
+    bride: { shortName: 'Izza', fullName: 'Batrisyia Izzati' },
+    groom: { shortName: 'Zurni', fullName: 'Zurni Agung Al Rizki' },
     akad: {
       title: 'Akad Nikah',
-      dateIso: '2027-04-24T08:00:00+07:00',
-      timeRange: '08.00 – 10.00 WIB',
-      venueName: 'Pendopo Ndalem',
-      address: 'Jl. Mawar No. 1, Yogyakarta',
-    },
-    resepsi: {
-      title: 'Resepsi',
-      timeRange: '11.00 – 14.00 WIB',
+      dateIso: '2026-12-27T08:00:00+07:00',
+      timeRange: '08.00 WIB – Selesai',
+      venueName: 'Rumah Bapak Sutikno',
+      address: 'Jl. Nasional 3, Dusun Bakung, Rejodadi',
+      mapsUrl: 'https://maps.app.goo.gl/m7WucPfHEfDWkhqb6',
     },
   } as unknown as WeddingConfig;
 
-  const ics = generateIcsContent(sample, new Date('2027-01-01T00:00:00Z'));
+  const ics = generateIcsContent(sample, new Date('2026-12-18T00:00:00Z'));
   assert.ok(ics.includes('BEGIN:VCALENDAR'));
-  assert.ok(ics.includes('SUMMARY:Pernikahan Raras & Bagas'));
-  assert.ok(ics.includes('LOCATION:Pendopo Ndalem\\, Jl. Mawar No. 1\\, Yogyakarta'));
+  assert.ok(ics.includes('SUMMARY:Akad Nikah Izza & Zurni'));
+  assert.ok(ics.includes('LOCATION:Rumah Bapak Sutikno\\, Jl. Nasional 3\\, Dusun Bakung\\, Rejodadi'));
+  assert.ok(ics.includes('https://maps.app.goo.gl/m7WucPfHEfDWkhqb6'));
+  assert.equal(ics.toLowerCase().includes('resepsi'), false);
   assert.ok(ics.includes('END:VCALENDAR'));
 });
 
-test('buildWhatsAppMessage includes recipient, couple, date, and URL', () => {
-  const msg = buildWhatsAppMessage('Raras & Bagas', 'Ibu Sari', 'https://a.test/?to=Ibu+Sari', 'Sabtu, 24 April 2027');
-  assert.ok(msg.includes('Kepada Yth. Ibu Sari'));
-  assert.ok(msg.includes('Raras & Bagas'));
-  assert.ok(msg.includes('https://a.test/?to=Ibu+Sari'));
-});
-
-test('isSafeHttpUrl rejects javascript: URLs and allows http/https', () => {
-  assert.equal(isSafeHttpUrl('https://maps.google.com/?q=Jogja'), true);
+test('isSafeHttpUrl allows the couple Maps & Instagram URLs and rejects javascript URLs', () => {
+  assert.equal(isSafeHttpUrl('https://maps.app.goo.gl/m7WucPfHEfDWkhqb6'), true);
+  assert.equal(
+    isSafeHttpUrl('https://www.instagram.com/izaaaaaaaaaaaa_a?jplx=MWhuNms2d2R3OHRp'),
+    true,
+  );
+  assert.equal(
+    isSafeHttpUrl('https://www.instagram.com/sht_agung22?hvrq=amo5dHp5ZmFhMXpm'),
+    true,
+  );
   assert.equal(isSafeHttpUrl('javascript:alert(1)'), false);
   assert.equal(isSafeHttpUrl(''), false);
+});
+
+test('padTwo pads single-digit numbers cleanly', () => {
+  assert.equal(padTwo(7), '07');
+  assert.equal(padTwo(12), '12');
+  assert.equal(padTwo(-3), '00');
 });

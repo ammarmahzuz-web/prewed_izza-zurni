@@ -30,16 +30,21 @@ export function CoverGate({ config, guestName, gateState, onOpen }: CoverGatePro
         <img
           src={STATIC_ART.jogloWide}
           alt=""
+          decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6EE]/40 via-transparent to-[#2B1F16]/30" />
-        <div className="animate-dove-left pointer-events-none absolute left-[18%] top-[28%]">
-          <WhiteDove className="h-9 w-14" />
-        </div>
-        <div className="animate-dove-right pointer-events-none absolute right-[18%] top-[24%]">
-          <WhiteDove className="h-8 w-12" flipped />
-        </div>
+        {isOpening && (
+          <>
+            <div className="animate-dove-left pointer-events-none absolute left-[18%] top-[28%]">
+              <WhiteDove className="h-9 w-14" />
+            </div>
+            <div className="animate-dove-right pointer-events-none absolute right-[18%] top-[24%] hidden sm:block">
+              <WhiteDove className="h-8 w-12" flipped />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Hinged 3D Carved Javanese Gebyok Double Doors */}
@@ -53,6 +58,8 @@ export function CoverGate({ config, guestName, gateState, onOpen }: CoverGatePro
           <img
             src={STATIC_ART.gebyokGate}
             alt=""
+            decoding="sync"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="gebyok-artwork-left"
           />
@@ -68,6 +75,8 @@ export function CoverGate({ config, guestName, gateState, onOpen }: CoverGatePro
           <img
             src={STATIC_ART.gebyokGate}
             alt=""
+            decoding="sync"
+            fetchPriority="high"
             referrerPolicy="no-referrer"
             className="gebyok-artwork-right"
           />
@@ -84,7 +93,7 @@ export function CoverGate({ config, guestName, gateState, onOpen }: CoverGatePro
         <GoldenButterfly className="h-7 w-8" />
       </div>
       <div
-        className={`animate-butterfly-b pointer-events-none absolute right-[14%] top-[30%] transition-opacity duration-500 ${
+        className={`animate-butterfly-b pointer-events-none absolute right-[14%] top-[30%] hidden transition-opacity duration-500 sm:block ${
           isOpening ? 'opacity-0' : 'opacity-100'
         }`}
       >
@@ -92,7 +101,7 @@ export function CoverGate({ config, guestName, gateState, onOpen }: CoverGatePro
       </div>
 
       {/* Centered Heirloom Ivory Cover Plaque */}
-      <div className="gebyok-plaque relative z-20 mx-4 mt-14 w-full max-w-[292px] rounded-t-[136px] rounded-b-[24px] border border-[#9B7B47]/75 bg-[#FAF6EE]/93 p-2 text-center shadow-[0_24px_64px_rgba(43,31,22,0.22)] backdrop-blur-xs sm:mt-16 sm:max-w-[356px] sm:rounded-t-[152px] sm:p-2.5">
+      <div className="gebyok-plaque relative z-20 mx-4 mt-14 w-full max-w-[292px] rounded-t-[136px] rounded-b-[24px] border border-[#9B7B47]/75 bg-[#FAF6EE]/96 p-2 text-center shadow-[0_24px_64px_rgba(43,31,22,0.22)] sm:mt-16 sm:max-w-[356px] sm:rounded-t-[152px] sm:bg-[#FAF6EE]/93 sm:p-2.5 sm:backdrop-blur-xs">
         <div className="rounded-t-[128px] rounded-b-[18px] border border-[#C6AC80]/70 px-6 pb-6 pt-7 sm:rounded-t-[144px] sm:px-8 sm:pb-7 sm:pt-9">
           <WayangGunungan className="mx-auto mb-3 h-14 w-10 text-[#8F6F3D] sm:mb-4 sm:h-16 sm:w-12" />
 

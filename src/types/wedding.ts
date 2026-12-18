@@ -1,13 +1,12 @@
-export type AttendanceStatus = 'hadir' | 'tidak_hadir';
-export type WishFilter = 'semua' | AttendanceStatus;
 export type GateState = 'closed' | 'opening' | 'open';
 
 export interface PersonProfile {
   shortName: string;
   fullName: string;
   parents: string;
-  origin: string;
+  origin?: string;
   instagram: string;
+  instagramUrl: string;
   photoUrl: string;
 }
 
@@ -26,13 +25,6 @@ export interface StoryChapter {
   year: string;
   title: string;
   body: string;
-}
-
-export interface GallerySlot {
-  id: string;
-  imageUrl: string | null;
-  caption: string;
-  placeholderLabel: string;
 }
 
 export interface GiftAccount {
@@ -54,17 +46,7 @@ export interface WeddingConfig {
   groom: PersonProfile;
   coupleHeroPhotoUrl: string;
   akad: EventDetail;
-  resepsi: EventDetail;
   stories: StoryChapter[];
-  gallery: GallerySlot[];
-  livestream: {
-    enabled: boolean;
-    platform: string;
-    dateLabel: string;
-    timeLabel: string;
-    url: string;
-    note: string;
-  };
   giftIntro: string;
   giftAccounts: GiftAccount[];
   giftAddress: {
@@ -76,16 +58,6 @@ export interface WeddingConfig {
   brideFamilyLabel: string;
   groomFamilyLabel: string;
   musicTitle: string;
-  isSampleNoticeVisible: boolean;
-}
-
-export interface RsvpWish {
-  id: string;
-  name: string;
-  attendance: AttendanceStatus;
-  guestCount: number;
-  message: string;
-  createdAtIso: string;
 }
 
 export interface CountdownParts {
@@ -95,21 +67,3 @@ export interface CountdownParts {
   seconds: number;
   isPast: boolean;
 }
-
-export interface WishValidationResult {
-  valid: boolean;
-  errors: {
-    name?: string;
-    message?: string;
-    guestCount?: string;
-  };
-}
-
-export interface WishSummary {
-  total: number;
-  attendingCount: number;
-  totalGuests: number;
-  declinedCount: number;
-}
-
-export type EditorTab = 'mempelai' | 'acara' | 'foto' | 'tamu';

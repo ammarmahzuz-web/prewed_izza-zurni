@@ -21,6 +21,7 @@ export function DesktopStage({ config, activeChapterId }: DesktopStageProps) {
         <img
           src={STATIC_ART.jogloWide}
           alt="Ilustrasi pendopo Joglo adat Jawa bernuansa gading dan emas"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="h-full w-full object-cover object-center"
         />
