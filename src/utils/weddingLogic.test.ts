@@ -16,7 +16,7 @@ test('formatDateIndo formats 2026-12-27T08:00:00+07:00 as Minggu, 27 Desember 20
   assert.equal(formatDateIndo('invalid-date'), 'Tanggal menyusul');
 });
 
-test('calculateCountdown returns exact remaining time for Izza & Zurni date', () => {
+test('calculateCountdown returns exact remaining time for Izza & Agung date', () => {
   const now = Date.parse('2026-12-25T01:00:00Z'); // 08:00 WIB on 25 Dec
   const result = calculateCountdown('2026-12-27T08:00:00+07:00', now);
   assert.deepEqual(result, { days: 2, hours: 0, minutes: 0, seconds: 0, isPast: false });
@@ -43,11 +43,11 @@ test('parseGuestNameFromSearch handles default, encoded names, and whitespace cl
   });
 });
 
-test('generateIcsContent outputs Akad-only VCALENDAR for Izza & Zurni without Resepsi', () => {
+test('generateIcsContent outputs Akad-only VCALENDAR for Izza & Agung without Resepsi', () => {
   const sample = {
     weddingDateIso: '2026-12-27T08:00:00+07:00',
     bride: { shortName: 'Izza', fullName: 'Batrisyia Izzati' },
-    groom: { shortName: 'Zurni', fullName: 'Zurni Agung Al Rizki' },
+    groom: { shortName: 'Agung', fullName: 'Zurni Agung Al Rizki' },
     akad: {
       title: 'Akad Nikah',
       dateIso: '2026-12-27T08:00:00+07:00',
@@ -60,7 +60,7 @@ test('generateIcsContent outputs Akad-only VCALENDAR for Izza & Zurni without Re
 
   const ics = generateIcsContent(sample, new Date('2026-12-18T00:00:00Z'));
   assert.ok(ics.includes('BEGIN:VCALENDAR'));
-  assert.ok(ics.includes('SUMMARY:Akad Nikah Izza & Zurni'));
+  assert.ok(ics.includes('SUMMARY:Akad Nikah Izza & Agung'));
   assert.ok(ics.includes('LOCATION:Rumah Bapak Sutikno\\, Jl. Nasional 3\\, Dusun Bakung\\, Rejodadi'));
   assert.ok(ics.includes('https://maps.app.goo.gl/m7WucPfHEfDWkhqb6'));
   assert.equal(ics.toLowerCase().includes('resepsi'), false);

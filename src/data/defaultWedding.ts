@@ -5,8 +5,8 @@ export const STATIC_ART = {
   jogloWide: '/src/assets/images/joglo_pendopo_wide_1797481005594.jpg',
   floralVignette: '/src/assets/images/floral_joglo_vignette_1797481008053.jpg',
   brideCartoon: '/src/assets/images/cartoon_bride_jawa_1797577013892.jpg',
-  groomCartoon: '/src/assets/images/cartoon_groom_jawa_1797577014378.jpg',
-  coupleCartoon: '/src/assets/images/cartoon_couple_jawa_1797577017618.jpg',
+  groomCartoon: '/src/assets/images/cartoon_groom_tan_1797734937433.jpg',
+  coupleCartoon: '/src/assets/images/cartoon_couple_tan_1797734937367.jpg',
 } as const;
 
 export const AUDIO_SOURCES = {
@@ -34,9 +34,9 @@ export const WEDDING_CONFIG: WeddingConfig = {
     photoUrl: STATIC_ART.brideCartoon,
   },
   groom: {
-    shortName: 'Zurni',
+    shortName: 'Agung',
     fullName: 'Zurni Agung Al Rizki',
-    parents: 'Putra dari Bapak Achmad Sobir & Ibu Atin Suryatin',
+    parents: 'Putra dari Bapak Achmad Sobir & Ibu Atin Suryati',
     instagram: '@sht_agung22',
     instagramUrl: 'https://www.instagram.com/sht_agung22?hvrq=amo5dHp5ZmFhMXpm',
     photoUrl: STATIC_ART.groomCartoon,
@@ -82,7 +82,7 @@ export const WEDDING_CONFIG: WeddingConfig = {
     'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu. Atas perhatian dan kehadirannya, kami ucapkan terima kasih.',
   closingJavanese: 'Matur nuwun sanget awit rawuh saha donga pangestunipun.',
   brideFamilyLabel: 'Keluarga Bpk. Sutikno Arya Bowo & Ibu Mapriyatun',
-  groomFamilyLabel: 'Keluarga Bpk. Achmad Sobir & Ibu Atin Suryatin',
+  groomFamilyLabel: 'Keluarga Bpk. Achmad Sobir & Ibu Atin Suryati',
   musicTitle: 'Kusumaning Ratri — Jawa Klasik',
 };
 
