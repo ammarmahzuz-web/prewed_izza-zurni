@@ -72,8 +72,21 @@ export const WEDDING_CONFIG: WeddingConfig = {
     },
   ],
   giftIntro:
-    'Doa restu Bapak/Ibu/Saudara/i merupakan karunia yang sangat berarti bagi kami. Namun apabila berkenan memberikan tanda kasih, dapat dikirimkan melalui alamat berikut.',
-  giftAccounts: [],
+    'Doa restu Bapak/Ibu/Saudara/i merupakan karunia yang sangat berarti bagi kami. Namun apabila berkenan memberikan tanda kasih, dapat dikirimkan melalui rekening atau alamat berikut.',
+  giftAccounts: [
+    {
+      id: 'dana-izza',
+      provider: 'DANA',
+      accountNumber: '088227796422',
+      accountHolder: 'a.n. Izza',
+    },
+    {
+      id: 'bri-agung',
+      provider: 'Bank BRI',
+      accountNumber: '678001017438535',
+      accountHolder: 'a.n. Zurni Agung Al Rizki',
+    },
+  ],
   giftAddress: {
     recipient: 'Batrisyia Izzati',
     address: 'Rumah Bapak Sutikno, Jl. Nasional 3, Dusun Bakung, Rejodadi',
